@@ -1,0 +1,30 @@
+# REUSE.toml · which path carries which licence · https://reuse.software/spec-3.3/
+version = 1
+
+# the code
+[[annotations]]
+path = ["gates.sh", "build.py", "marks.js", "wireframe.css", "fonts.css", "designs/**/*.css"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Nevil Hitesh"
+SPDX-License-Identifier = "MIT"
+
+# the words, the record and the design files
+[[annotations]]
+path = ["*.md", "**/*.md", "VERSION", "shots/**", "designs/**/*.png"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Nevil Hitesh"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# the sheet · its words under CC BY 4.0, its inlined copy of marks.js under MIT
+[[annotations]]
+path = ["some_chords_2026.html"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Nevil Hitesh"
+SPDX-License-Identifier = "CC-BY-4.0 AND MIT"
+
+# tokens
+[[annotations]]
+path = ["tokens.css"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Nevil Hitesh"
+SPDX-License-Identifier = "CC0-1.0"

@@ -1,0 +1,292 @@
+/* wireframe.css · the flicks wire layer, lifted out so any project can take it.
+   source: flicks app.css, the map block (FL-22 to FL-25), and the idioms block above it.
+   the hex values are main's, from flicks: colour is parked, 23 oct 2026.
+   the ink on the state pairs is WL-04's.
+   read README.md first. this file is the whole layer: tokens, then parts, then the cover,
+   then the phone. the cover is in since v1.1, built as v0.1.2 (WL-11, 30 nov 2026).
+
+   the grammar in one line: two inks on one paper, hairlines, no fill, no radius,
+   no shadow, no colour. state is dotted against solid, never a fill.
+
+   every class starts wf-. put class="wf" on the root of the surface. */
+
+:root {
+  /* colour is parked, 23 oct 2026: these are main's values, from flicks.
+     what R-024 measured on his pages stays in WL-04, the record. */
+  --paper:     #fdfcf8;
+  --ink:       #1c1b18;   /* 16.8 : 1 on paper */
+  --ink-light: #6b675c;   /* 5.5 : 1 on paper. the floor. never lighter for text */
+
+  /* optional. one dark ground, for one surface (flicks: the voyage). a project may
+     leave these out and lose nothing. */
+  --sky:  #0b0b0d;
+  --star: #f4f2ec;        /* 17.6 : 1 on sky */
+  --dim:  #7e7a71;        /* 4.6 : 1 on sky */
+
+  /* the face. Archivo, a grotesk, 400 and 600, and italic 400 for .wf-kind, ruled 23 oct 2026 (board 06).
+     a stand-in for a grotesk of the author's own; his own pick: owed ·
+     fonts.css loads it, an optional sheet linked before this one. without it, the system stack is the fallback.
+     the serif dress is ruled out of the kit (WL-05, question 1). */
+  --face: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* the mono, for data only: a date, an id, a count, a number in a column, the stamp.
+     names, labels and the mark stay in --face. the system mono; a named mono: owed ·
+     ruled 23 oct 2026 (board 12). */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --hit: 44px;            /* the smallest target, in both directions */
+  --tap: 56px;            /* a target above 44px, where a miss costs (polo: the log form) */
+}
+
+/* the host's own sizing is untouched outside the layer. */
+.wf, .wf * { box-sizing: border-box; }
+
+.wf {
+  font: 13px/1.45 var(--face);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+.wf * { font-family: inherit; }
+/* a class that sets display must give the hidden attribute its say back. */
+.wf [hidden] { display: none !important; }
+.wf ::placeholder { color: var(--ink-light); opacity: 1; }
+
+/* the css move. colour and border, 150ms, linear. the only other motion in the file is
+   the cover's run and walk (the cover, below). */
+.wf a, .wf button, .wf input, .wf select, .wf textarea {
+  transition: color 150ms linear, border-color 150ms linear;
+}
+
+/* keyboard first, so focus is never guessed at. */
+.wf :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wf input:focus-visible, .wf select:focus-visible, .wf textarea:focus-visible { outline-offset: 1px; }
+
+/* --- text ----------------------------------------------------------------- */
+.wf-h  { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 var(--s2); }
+.wf-h4 { font-size: 12px; font-weight: 600; color: var(--ink-light); margin: var(--s4) 0 var(--s1); }
+.wf-dim  { color: var(--ink-light); margin: 0 0 var(--s2); }
+.wf-line { margin: 0 0 var(--s2); }
+.wf-a { color: var(--ink); }
+/* a label, lowercase and untracked, light ink. a one-word mark is .wf-mark, not this. */
+.wf-label { font-size: 12px; color: var(--ink-light); }
+
+/* --- the box · opaque, one hairline, no shadow ---------------------------- */
+/* a see-through box is banned: it is a frosted panel, and the hygiene skill names
+   that a tell. a box is paper, and the line round it is the whole of it. */
+.wf-box {
+  background: var(--paper);
+  border: 1px solid var(--ink-light);
+  border-radius: 0;
+}
+.wf-box:focus-within { border-color: var(--ink); }
+.wf-box > .wf-sub { border-top: 1px solid var(--ink-light); padding: var(--s2) var(--s3) var(--s3); }
+
+/* --- the dashed box · a support or secondary box, its corners closed ------ */
+/* drawn as the 2023 deck draws it: dash and gap equal, a solid run at each corner, so
+   every corner closes. the deck measures dash 19 to 20, gap 19 to 20, a 12px run at each
+   corner; drawn here at half: dash 10, gap 10, a 6px arm each way. the svg tile is 42 square:
+   an 11px corner cell with its solid L, a 20px edge cell with one dash centred in it.
+   round fits whole cells to any size, so the dashes stay even and a dash lands on every corner.
+   the svg carries the ink hex itself: change it with --ink. the dashed border is the fallback.
+   no gradient, no shadow, no image file. ruled 23 oct 2026. */
+.wf-box-dashed {
+  background: var(--paper);
+  border: 1px dashed var(--ink); border-radius: 0;
+  border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath fill='%231c1b18' d='M0%200h6v1H1v5H0z%20M36%200h6v6h-1V1h-5z%20M0%2036h1v5h5v1H0z%20M41%2036h1v6h-6v-1h5z%20M16%200h10v1H16z%20M16%2041h10v1H16z%20M0%2016h1v10H0z%20M41%2016h1v10h-1z'/%3E%3C/svg%3E");
+  border-image-slice: 11;
+  border-image-width: 11px;
+  border-image-repeat: round;
+}
+
+/* --- state · dotted off, solid on ----------------------------------------- */
+/* one pair for chips, tabs, filters, ticks. off is dotted. on is solid. both in ink:
+   a lighter grey is never a state. never a fill, never a step of background. */
+.wf-chip {
+  font-size: 12px; color: var(--ink);
+  background: none; border: 1px dotted var(--ink); border-radius: 0;
+  padding: 0 var(--s2); min-height: var(--hit); min-width: var(--hit);
+  cursor: pointer;
+}
+.wf-chip[aria-pressed="true"] { border: 1px solid var(--ink); }
+.wf-chip:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* --- actions -------------------------------------------------------------- */
+/* a button is a hairline box on paper. its border darkens on hover. */
+.wf-btn {
+  font-size: 12px; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--ink-light); border-radius: 0;
+  padding: 0 var(--s3); min-height: var(--hit); min-width: var(--hit);
+  cursor: pointer;
+}
+.wf-btn:hover { border-color: var(--ink); }
+
+/* an action may be an underlined word instead. never a filled shape.
+   on hover the underline thickens. the word stays in ink: a lighter grey is never a state. */
+.wf-act {
+  font: inherit; color: var(--ink); background: none; border: 0; border-radius: 0;
+  padding: 0; min-height: var(--hit); min-width: var(--hit); text-align: left; cursor: pointer;
+  display: inline-flex; align-items: center;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.wf-act:hover { text-decoration-thickness: 2px; }
+
+/* a key letter, always quiet, always beside the thing it drives. */
+.wf-key { color: var(--ink-light); font-size: 12px; }
+
+/* --- fields --------------------------------------------------------------- */
+.wf-in {
+  font-size: 13px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--ink-light); border-radius: 0;
+  padding: var(--s2); min-height: var(--hit); width: 100%; max-width: 100%;
+}
+.wf-in:focus { outline: none; border-color: var(--ink); }
+/* the field inside a wf-box takes no line of its own: the box is the line. */
+.wf-box > .wf-in { border: 0; padding: 0 var(--s3); }
+.wf-box > .wf-in:focus-visible { outline: none; }   /* the box's own border is the signal */
+
+/* --- lists and rows · dotted between, solid under the pointer ------------- */
+.wf-list { list-style: none; margin: 0; padding: 0; }
+.wf-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; min-height: var(--hit); padding: 6px 0;
+  background: none; border: 0; border-top: 1px dotted var(--ink); border-radius: 0;
+  color: var(--ink); text-align: left; font-size: 13px; cursor: pointer;
+}
+.wf-list > li:first-child .wf-row { border-top: 0; }
+.wf-row:hover .wf-name, .wf-row:focus .wf-name { text-decoration: underline; text-underline-offset: 2px; }
+.wf-head { display: flex; gap: var(--s2); align-items: baseline; }
+.wf-no   { font-weight: 600; min-width: 1ch; }      /* the numeral of a chosen row */
+.wf-name { font-weight: 600; }
+/* the kind beside a name: one italic word in light ink, one space after the name.
+   quieter by style and size, never by a box. ruled 23 oct 2026. */
+.wf-kind { font-style: italic; font-weight: 400; font-size: 12px; color: var(--ink-light); }
+.wf-sub-line { display: block; color: var(--ink-light); font-size: 12px; line-height: 1.4; }
+
+/* --- a table · the head is the solid rule, a row is a dotted rule --------- */
+.wf-table { width: 100%; border-collapse: collapse; }
+.wf-table th {
+  text-align: left; font-weight: 400; font-size: 12px; color: var(--ink-light);
+  padding: 0 var(--s4) var(--s2) 0; border-bottom: 1px solid var(--ink); height: var(--hit);
+}
+.wf-table td {
+  padding: var(--s2) var(--s4) var(--s2) 0; border-bottom: 1px dotted var(--ink);
+  vertical-align: baseline; height: var(--hit);
+}
+.wf-table tr:hover td { border-bottom: 1px solid var(--ink); }
+/* a number or a date sits flush right in its own column, in tabular figures.
+   put .wf-num on its th too. the number is data, so it takes the mono; its th is a label
+   and stays in the face. */
+.wf-table .wf-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-light); font-size: 12px; }
+.wf-table td.wf-num { font-family: var(--mono); }
+.wf-table .wf-num:last-child { padding-right: 0; }
+
+/* --- two small marks the law allows where a sentence is banned ------------ */
+/* a one-word status, set as a mark: a bold lowercase word on a solid 1px underline
+   as wide as the word. no capitals, no tracking. ruled 23 oct 2026. */
+.wf-mark {
+  font-size: 13px; font-weight: 600;
+  color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 2px;
+}
+/* data inside a line: a date, an id, a count. the mono, tabular, 12px. */
+.wf-data { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; }
+/* a fact that is missing. the slot is printed, the guess is not. put `owed ·` in it. */
+.wf-owed { color: var(--ink-light); border-bottom: 1px dotted var(--ink-light); }
+
+/* --- the foot · one quiet line: the stamp, the count, the marks, where the data came from */
+.wf-foot {
+  margin: 0; padding: 6px var(--s4);
+  background: var(--paper); border-top: 1px solid var(--ink-light);
+  color: var(--ink-light); font-size: 11px;
+}
+.wf-foot .wf-status { font-family: var(--mono); color: var(--ink); margin-right: var(--s2); }
+.wf-foot .wf-status:empty { display: none; }
+/* the stamp names the page: the surface's name and version, in light ink, before the count. */
+.wf-stamp { font-family: var(--mono); color: var(--ink-light); margin-right: var(--s2); }
+.wf-stamp:empty { display: none; }
+
+/* --- the hover · the name and one line, cut and never wrapped ------------- */
+.wf-hover { padding: var(--s1) var(--s2); max-width: 280px; pointer-events: none; }
+.wf-hover > * { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- the cover · the wait takes the whole screen -------------------------- */
+/* ruled by Nevil, 30 nov 2026 (WL-11). use it when the screen can not be used: a first load,
+   an upload, an import, a photo being read. a screen that can still be used (a refresh, the
+   old data on it) does not take the cover. the cover is opaque paper over the whole screen:
+   never see-through, never a grey wash. set inert on the page under it.
+   on it: the app's own word, a number only when it is real, a ruled page of 14 lines, and
+   one live control, the way out. put it inside the .wf root, or make it the root itself.
+
+   a line is dotted until it is done, then solid. with a real number, set data-done on the
+   lines that are done and data-now on the next one: one solid run crosses that line,
+   1100ms a pass, ease-in-out, quadratic. with no number, set data-walk on the cover: the run
+   walks the page, one line a pass, top to bottom, 15400ms a page. the run moves by
+   transform. at rest it sits off the line, so a stopped run is never read as a share.
+   states are attributes only: no inline style, so a strict style-src 'self' takes it. */
+.wf-cover {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  padding: calc(var(--s5) + env(safe-area-inset-top)) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom));
+  background: var(--paper); color: var(--ink);
+}
+/* the hidden attribute takes the cover down, also when the cover is the .wf root itself. */
+.wf-cover[hidden] { display: none !important; }
+.wf-cover-head { display: flex; align-items: baseline; gap: var(--s2); min-height: 48px; }
+.wf-cover-word { font-size: 20px; font-weight: 600; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.wf-cover-num  { flex: none; margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 40px; line-height: 1; }
+.wf-cover-lines { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s5) 0; }
+.wf-cover-out { width: 100%; min-height: var(--tap); }
+
+/* a line of the page. scoped to the cover, so the text line .wf-line keeps its own rule. */
+.wf-cover-lines > .wf-line { position: relative; height: 1px; margin: 0; overflow: hidden; }
+.wf-cover-lines > .wf-line::before { content: ""; position: absolute; inset: 0; border-top: 1px dotted var(--ink); }
+.wf-cover-lines > .wf-line[data-done]::before { border-top-style: solid; }
+/* the page is 14 lines. a 15th and on do not show, so the walk never runs on two lines at once. */
+.wf-cover-lines > .wf-line:nth-child(n+15) { display: none; }
+.wf-cover-lines > .wf-line::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 16%;
+  border-top: 1px solid var(--ink);
+  transform: translateX(-100%);
+}
+.wf-cover-lines > .wf-line[data-now]::after { animation: wf-run 1100ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes wf-run { from { transform: translateX(-100%); } to { transform: translateX(625%); } }
+
+/* the walk: 14 lines, 1100ms a line, 15400ms a page. a pass is the first 7.14%; the rest of
+   the page the run waits off the line, past its right end. */
+.wf-cover[data-walk] .wf-cover-lines > .wf-line::after { animation: wf-walk 15400ms linear infinite; }
+@keyframes wf-walk {
+  0%     { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  7.14%  { transform: translateX(625%); }
+  100%   { transform: translateX(625%); }
+}
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(2)::after  { animation-delay: 1100ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(3)::after  { animation-delay: 2200ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(4)::after  { animation-delay: 3300ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(5)::after  { animation-delay: 4400ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(6)::after  { animation-delay: 5500ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(7)::after  { animation-delay: 6600ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(8)::after  { animation-delay: 7700ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(9)::after  { animation-delay: 8800ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(10)::after { animation-delay: 9900ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(11)::after { animation-delay: 11000ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(12)::after { animation-delay: 12100ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(13)::after { animation-delay: 13200ms; }
+.wf-cover[data-walk] .wf-cover-lines > .wf-line:nth-child(14)::after { animation-delay: 14300ms; }
+
+/* --- the phone · 700px and under ------------------------------------------ */
+@media (max-width: 700px) {
+  /* 16px stops ios zooming the page when a field takes focus. */
+  .wf .wf-in { font-size: 16px; }
+  .wf-foot { padding: 4px var(--s2) calc(4px + env(safe-area-inset-bottom)); }
+}
+
+/* nothing moves for anyone who asked for that. the cover's run stops off the line;
+   its word, its number and its done lines carry the wait. */
+@media (prefers-reduced-motion: reduce) {
+  .wf *, .wf *::before, .wf *::after {
+    transition: none !important; animation: none !important; scroll-behavior: auto !important;
+  }
+  /* the cover's run stops also when the cover sits outside a .wf root. */
+  .wf-cover-lines > .wf-line::after { animation: none !important; }
+}

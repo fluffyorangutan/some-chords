@@ -1,0 +1,30 @@
+/* tokens.css · the :root block of wireframe.css, copied out so the tokens can be taken alone.
+   wireframe.css keeps its own copy. change both together. */
+
+:root {
+  /* colour is parked, 23 oct 2026: these are main's values, from flicks.
+     what R-024 measured on his pages stays in WL-04, the record. */
+  --paper:     #fdfcf8;
+  --ink:       #1c1b18;   /* 16.8 : 1 on paper */
+  --ink-light: #6b675c;   /* 5.5 : 1 on paper. the floor. never lighter for text */
+
+  /* optional. one dark ground, for one surface (flicks: the voyage). a project may
+     leave these out and lose nothing. */
+  --sky:  #0b0b0d;
+  --star: #f4f2ec;        /* 17.6 : 1 on sky */
+  --dim:  #7e7a71;        /* 4.6 : 1 on sky */
+
+  /* the face. Archivo, a grotesk, 400 and 600, and italic 400 for .wf-kind, ruled 23 oct 2026 (board 06).
+     a stand-in for a grotesk of the author's own; his own pick: owed ·
+     fonts.css loads it, optional. taken alone, this file loads no font,
+     so the system stack is the fallback. the serif dress is ruled out of the kit (WL-05, question 1). */
+  --face: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* the mono, for data only: a date, an id, a count, a number in a column, the stamp.
+     names, labels and the mark stay in --face. the system mono; a named mono: owed ·
+     ruled 23 oct 2026 (board 12). */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --hit: 44px;            /* the smallest target, in both directions */
+  --tap: 56px;            /* a target above 44px, where a miss costs (polo: the log form) */
+}

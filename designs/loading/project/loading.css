@@ -1,0 +1,100 @@
+/* loading.css · v2 · a proposal on top of some chords v0.1.1 · 30 nov 2026 · not in the kit.
+   v2 comes from the fit check of 30 nov 2026 on trainly, flicks, polo, invoice and mano workers.
+
+   the grammar in one line: the frame holds · one run on the one rule in view · the app's own word ·
+   the thing that waits leans. nothing else goes dotted, nothing is greyed, no row is guessed.
+
+   left out since v1, because dotted is taken in every host (a row divider, an off chip, an owed
+   fact, a disabled button, a route not yet run): the open rule in a list, the slot, the dotted box,
+   the dotted button, the ghost node. */
+
+/* --- the run · the one rule that is always in view ------------------------- */
+/* put .wf-run on the top edge of the bar that stays on screen: a sticky dock or bar, else the foot.
+   it is in the page from the first paint, as a plain hairline. add data-wait while the app waits.
+   for 500ms nothing shows. then the rule goes dotted and one solid run crosses it, 1100ms a pass.
+   the run moves by transform, so it does not stall while the page works.
+   at rest the run sits off the rule, so a stopped run is never read as a share. */
+.wf-run { position: relative; height: 1px; overflow: hidden; }
+.wf-run::before {
+  content: ""; position: absolute; inset: 0;
+  border-top: 1px solid var(--ink-light);
+}
+.wf-run::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 16%;
+  border-top: 1px solid var(--ink);
+  transform: translateX(-100%);
+}
+.wf-run[data-wait]::before { animation: wf-wait-rule 1ms linear 500ms forwards; }
+.wf-run[data-wait]::after  { animation: wf-run 1100ms cubic-bezier(0.45, 0, 0.55, 1) 500ms infinite; }
+@keyframes wf-wait-rule { to { border-top: 1px dotted var(--ink); } }
+@keyframes wf-run { from { transform: translateX(-100%); } to { transform: translateX(625%); } }
+
+/* the run takes the place of the foot's own line. never two lines. */
+.wf-run + .wf-foot { border-top: 0; }
+
+/* --- the lean · the one thing that waits sets its label in italic ---------- */
+/* a button, a word action, a tab, a row. only the one that was pressed. it stays live: a second
+   press is the retry. aria-busy alone, never aria-disabled. .wf-wait is for a thing that is no button. */
+.wf button[aria-busy="true"], .wf a[aria-busy="true"], .wf [role="button"][aria-busy="true"], .wf-wait {
+  font-style: italic; cursor: progress;
+}
+
+/* --- the cover · the wait takes the whole screen --------------------------- */
+/* ruled by Nevil, 30 nov 2026: when the screen can not be used, the whole screen is the wait.
+   a first load, an upload, an import, a photo being read. the cover is opaque paper over
+   everything: never see-through, never a grey wash. the page under it is inert.
+   on it: the app's word, a number when one is real, a page of ruled lines, and one live
+   control, the way out. a screen that can still be used (a refresh) takes the run, not the cover.
+
+   the lines are the page being read. a line is dotted until it is done, then solid.
+   with a real share, set data-done on the lines that are done and data-now on the next one:
+   the run crosses that line. with no share, set data-walk on the cover: the run walks the page,
+   one line a pass, top to bottom. 14 lines. no inline style, so a strict CSP takes it. */
+.wf-cover {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  padding: var(--s5) var(--s4) var(--s4);
+  background: var(--paper); color: var(--ink);
+}
+.wf-cover-head { display: flex; align-items: baseline; gap: var(--s2); min-height: 48px; }
+.wf-cover-word { font-size: 20px; font-weight: 600; margin: 0; }
+.wf-cover-num  { margin-left: auto; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 40px; line-height: 1; }
+.wf-cover-lines { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; padding: var(--s5) 0; }
+.wf-cover-out { width: 100%; min-height: var(--tap); }
+
+.wf-line { position: relative; height: 1px; overflow: hidden; }
+.wf-line::before { content: ""; position: absolute; inset: 0; border-top: 1px dotted var(--ink); }
+.wf-line[data-done]::before { border-top-style: solid; }
+.wf-line::after {
+  content: ""; position: absolute; top: 0; left: 0; width: 16%;
+  border-top: 1px solid var(--ink);
+  transform: translateX(-100%);
+}
+.wf-line[data-now]::after { animation: wf-run 1100ms cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* the walk: 14 lines, 1100ms a line, 15400ms a page. */
+.wf-cover[data-walk] .wf-line::after { animation: wf-walk 15400ms linear infinite; }
+@keyframes wf-walk {
+  0%     { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  7.14%  { transform: translateX(625%); }
+  100%   { transform: translateX(625%); }
+}
+.wf-cover[data-walk] .wf-line:nth-child(2)::after  { animation-delay: 1100ms; }
+.wf-cover[data-walk] .wf-line:nth-child(3)::after  { animation-delay: 2200ms; }
+.wf-cover[data-walk] .wf-line:nth-child(4)::after  { animation-delay: 3300ms; }
+.wf-cover[data-walk] .wf-line:nth-child(5)::after  { animation-delay: 4400ms; }
+.wf-cover[data-walk] .wf-line:nth-child(6)::after  { animation-delay: 5500ms; }
+.wf-cover[data-walk] .wf-line:nth-child(7)::after  { animation-delay: 6600ms; }
+.wf-cover[data-walk] .wf-line:nth-child(8)::after  { animation-delay: 7700ms; }
+.wf-cover[data-walk] .wf-line:nth-child(9)::after  { animation-delay: 8800ms; }
+.wf-cover[data-walk] .wf-line:nth-child(10)::after { animation-delay: 9900ms; }
+.wf-cover[data-walk] .wf-line:nth-child(11)::after { animation-delay: 11000ms; }
+.wf-cover[data-walk] .wf-line:nth-child(12)::after { animation-delay: 12100ms; }
+.wf-cover[data-walk] .wf-line:nth-child(13)::after { animation-delay: 13200ms; }
+.wf-cover[data-walk] .wf-line:nth-child(14)::after { animation-delay: 14300ms; }
+
+/* nothing moves for anyone who asked for that: the rule is dotted, the run stays off it,
+   the word, the number and the lean say the rest. the kit's own block stops every animation. */
+@media (prefers-reduced-motion: reduce) {
+  .wf-run[data-wait]::before { border-top: 1px dotted var(--ink); }
+}

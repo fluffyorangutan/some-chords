@@ -1,0 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* fonts.css · optional. Archivo 400, 600 and italic 400 from Google Fonts, for --face.
+   link it before wireframe.css. a host that makes no outside call leaves it out and
+   serves Archivo itself, or keeps the system stack. moved out of wireframe.css in v0.1.1. */

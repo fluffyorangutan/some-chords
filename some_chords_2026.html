@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>some chords</title>
+<meta name="description" content="The flicks wire layer, lifted out so any project can take it: two inks, hairlines, dotted against solid, one channel per fact. Tokens, parts, canvas marks, gates.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%231c1b18'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="wireframe.css">
+<style>
+  html { background: var(--paper); }
+  body { margin: 0; }
+  .sheet { max-width: 1100px; margin: 0 auto; padding: var(--s6) var(--s4) 64px; }
+  .sheet h1 { font-size: 22px; font-weight: 600; margin: 0 0 var(--s1); }
+  .sheet h2 { font-size: 15px; font-weight: 600; margin: 56px 0 var(--s3); padding-top: var(--s3); border-top: 1px solid var(--ink); }
+  .sheet h2 .n { color: var(--ink-light); font-weight: 400; margin-right: var(--s2); }
+  /* the reading column holds for every line. the prose margin goes only to a bare p,
+     so .meta and the layer's own parts (.wf-h4, .wf-dim, .wf-line) keep the margins they set. */
+  .sheet p { max-width: 68ch; }
+  .sheet p:where(:not([class])) { margin: 0 0 var(--s3); }
+  .sheet code, .sheet pre { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .sheet pre { margin: 0; padding: var(--s3); border: 1px solid var(--ink-light); overflow-x: auto; white-space: pre; }
+  .cls { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink-light); }
+  .meta { color: var(--ink-light); font-size: 12px; margin: 0 0 var(--s5); }
+
+  /* the frame: a live screen in the language, to the proportions of the app */
+  .frame { position: relative; height: 340px; border: 1px solid var(--ink); background: var(--paper); overflow: hidden; }
+  .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .frame .bar  { position: absolute; top: 16px; left: 16px; width: min(420px, calc(100% - 150px)); z-index: 2; }
+  .frame .menu { position: absolute; top: 16px; right: 16px; z-index: 2; }
+  .frame .card { position: absolute; top: 72px; right: 16px; width: 220px; padding: var(--s3); z-index: 2; }
+  .frame .foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; max-width: none;
+                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line at any width */
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 var(--s5); }
+  .cell { padding: var(--s3) 0 var(--s4); border-top: 1px dotted var(--ink-light); }
+  .cell .wf-h4 { margin-top: 0; }
+  .sw { display: flex; gap: var(--s3); align-items: center; min-height: var(--hit); padding: var(--s2) 0; border-top: 1px dotted var(--ink-light); }
+  .sw i { flex: none; width: 56px; height: 36px; border: 1px solid var(--ink-light); }
+  .sheet b { font-weight: 600; }   /* the layer has one bold. the browser's <b> is 700 */
+  .pair { display: grid; grid-template-columns: 120px 1fr 1fr; gap: 0 var(--s4); align-items: center; border-top: 1px dotted var(--ink-light); padding: var(--s1) 0; min-height: var(--hit); }
+  .pair.head { border-top: 1px solid var(--ink); color: var(--ink-light); font-size: 12px; }
+  .nodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s3); }
+  .nodes canvas { display: block; width: 100%; height: 84px; border-bottom: 1px dotted var(--ink-light); }
+  .nodes p { margin: var(--s2) 0 0; font-size: 12px; }
+  .plan { display: grid; grid-template-columns: 2fr 1fr; gap: var(--s5); }
+  .plan .zone { position: relative; border: 1px solid var(--ink); background: var(--paper); }
+  .plan .zone i { position: absolute; border: 1px solid var(--ink-light); background: var(--paper); font: normal 11px var(--face); padding: 2px var(--s1); color: var(--ink); }
+  .words { width: 100%; border-collapse: collapse; }
+  .words th { text-align: left; font-weight: 400; font-size: 12px; color: var(--ink-light); border-bottom: 1px solid var(--ink); padding: 0 var(--s4) var(--s2) 0; height: var(--hit); }
+  .words td { border-bottom: 1px dotted var(--ink); padding: var(--s2) var(--s4) var(--s2) 0; vertical-align: top; }
+  .tag { font-size: 11px; font-weight: 600; color: var(--ink); }   /* a status: lowercase, marked by weight */
+  /* the cover is fixed to the screen. contain gives it this box as its screen. */
+  .coverbox { position: relative; height: 600px; max-width: 340px; border: 1px solid var(--ink); contain: layout paint; }
+  .sheet > .wf-foot { margin-top: 56px; padding: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  @media (max-width: 700px) {
+    .plan { grid-template-columns: 1fr; }
+    .pair { grid-template-columns: 90px 1fr 1fr; }
+    .frame .card { display: none; }
+  }
+</style>
+</head>
+<body class="wf">
+<main class="sheet">
+
+<h1>some chords</h1>
+<p class="meta">R-021 · lifted from flicks · 3 oct 2026 · WL-04 · 13 oct 2026 · <span class="tag">ruled</span> WL-05 · 23 oct 2026 · colour parked · README rules 1, 5, 11 built · 11's run and walk <span class="tag">ruled</span> WL-11</p>
+
+<!-- 00 the look. one live screen, drawn with marks.js, laid out like the app. -->
+<div class="frame" id="frame">
+  <canvas id="spec" role="img" aria-label="a map of nodes, all in two inks"></canvas>
+  <div class="bar wf-box"><input class="wf-in" type="text" value="like heat, under 150" aria-label="the bar"></div>
+  <div class="menu"><button class="wf-btn" type="button">flicks <span class="wf-key">m</span></button></div>
+  <div class="card wf-box">
+    <h3 class="wf-h">Heat <span class="wf-kind">film</span></h3>
+    <p class="wf-dim"><span class="wf-data">1995 · 170 min</span> · <span class="wf-owed">owed ·</span></p>
+    <p class="wf-line"><span class="wf-mark">rated</span> <span class="wf-data">9.3</span></p>
+    <div style="display:flex;gap:8px"><button class="wf-chip" aria-pressed="true" type="button">solo</button><button class="wf-chip" aria-pressed="false" type="button">mj</button></div>
+  </div>
+  <p class="wf-foot foot"><span class="wf-stamp">flicks · map · <span class="wf-owed">owed ·</span></span><span class="wf-status">237 titles</span>solid rated · dotted ghost · faint unexplored</p>
+</div>
+<p class="meta" style="margin-top:var(--s2)">The positions are drawn by hand for this sheet, not read off the space.</p>
+
+<!-- 01 -->
+<h2><span class="n">01</span>two inks, one paper</h2>
+<p>Every text, line, stroke and node in the layer is one of these. The layer draws no third. The channel's dark voyage adds one more accent, bronze (<span class="cls">voyage.js</span> line 44), and the kit leaves it out. The contrast is computed from the hex values, not read off a screen.</p>
+<div class="grid">
+  <div class="sw"><i style="background:#fdfcf8"></i><div><b>--paper</b> <span class="cls">#fdfcf8</span><br><span class="wf-dim">the ground. a box is paper too</span></div></div>
+  <div class="sw"><i style="background:#1c1b18"></i><div><b>--ink</b> <span class="cls">#1c1b18</span><br><span class="wf-dim">16.8 : 1 · text, the state pairs, the canvas, heavy strokes</span></div></div>
+  <div class="sw"><i style="background:#6b675c"></i><div><b>--ink-light</b> <span class="cls">#6b675c</span><br><span class="wf-dim">5.5 : 1 · the floor for text, hairlines, a missing fact</span></div></div>
+  <div class="sw"><i style="background:none;border:1px dotted var(--ink)"></i><div><b>faint stroke</b> <span class="cls">ink · dash 1 2 · line 1 · no alpha</span><br><span class="wf-dim">16.8 : 1 · smaller, sparser dash</span></div></div>
+</div>
+<p class="wf-h4">optional · one dark ground for one surface</p>
+<div class="grid">
+  <div class="sw"><i style="background:#0b0b0d"></i><div><b>--sky</b> <span class="cls">#0b0b0d</span></div></div>
+  <div class="sw"><i style="background:#f4f2ec"></i><div><b>--star</b> <span class="cls">#f4f2ec</span><br><span class="wf-dim">17.6 : 1 on sky</span></div></div>
+  <div class="sw"><i style="background:#7e7a71"></i><div><b>--dim</b> <span class="cls">#7e7a71</span><br><span class="wf-dim">4.6 : 1 on sky</span></div></div>
+</div>
+
+<!-- 02 -->
+<h2><span class="n">02</span>state is dotted against solid</h2>
+<p>One pair carries every state. Off is dotted ink. On is solid ink. Nothing fills, and no background steps. Press the live chips.</p>
+<div class="pair head"><span>part</span><span>off · dotted</span><span>on · solid</span></div>
+<div class="pair"><span class="cls">.wf-chip</span>
+  <span><button class="wf-chip" aria-pressed="false" type="button">solo</button></span>
+  <span><button class="wf-chip" aria-pressed="true" type="button">solo</button></span></div>
+<div class="pair"><span class="cls">.wf-row</span>
+  <span class="wf-row" style="cursor:default;border-top:1px dotted var(--ink)"><span class="wf-name">Heat</span></span>
+  <span class="wf-row" style="cursor:default;border-top:1px solid var(--ink)"><span class="wf-name" style="text-decoration:underline;text-underline-offset:2px">Heat</span></span></div>
+<div class="pair"><span class="cls">.wf-table</span>
+  <span style="border-bottom:1px dotted var(--ink);padding:6px 0">Heat · <span class="wf-data">9.3</span></span>
+  <span style="border-bottom:1px solid var(--ink);padding:6px 0">Heat · <span class="wf-data">9.3</span></span></div>
+<div class="pair"><span class="cls">node</span>
+  <span><canvas class="dem" data-state="dotted" width="60" height="30" style="width:60px;height:30px"></canvas></span>
+  <span><canvas class="dem" data-state="solid" width="60" height="30" style="width:60px;height:30px"></canvas></span></div>
+
+<!-- 03 -->
+<h2><span class="n">03</span>the parts</h2>
+<div class="grid">
+  <div class="cell"><p class="wf-h4">box <span class="cls">.wf-box</span></p><div class="wf-box" style="padding:var(--s3)"><span class="wf-line">Heat · <span class="wf-data">1995 · 170 min</span></span></div></div>
+  <div class="cell"><p class="wf-h4">dashed box <span class="cls">.wf-box-dashed</span></p><div class="wf-box-dashed" style="padding:var(--s3)"><span class="wf-line">Heat · <span class="wf-data">1995 · 170 min</span></span></div></div>
+  <div class="cell"><p class="wf-h4">button <span class="cls">.wf-btn</span></p><button class="wf-btn" type="button">download <span class="wf-key">d</span></button></div>
+  <div class="cell"><p class="wf-h4">word action <span class="cls">.wf-act</span></p><button class="wf-act" type="button">again</button> <span class="wf-key">space</span></div>
+  <div class="cell"><p class="wf-h4">field <span class="cls">.wf-in</span></p><input class="wf-in" type="text" value="under 90, solo" aria-label="field specimen"></div>
+  <div class="cell"><p class="wf-h4">face <span class="cls">--face · Archivo</span></p>
+    <p class="wf-h" style="margin:0">Heat <span class="cls">15 · 600</span></p>
+    <p class="wf-line" style="margin:0">Heat · 1995 <span class="cls">13 · 400</span></p>
+    <p class="wf-label" style="margin:0">year · runtime <span class="cls">12 · 400</span></p></div>
+  <div class="cell"><p class="wf-h4">mark <span class="cls">.wf-mark</span></p><span class="wf-mark">finale week</span></div>
+  <div class="cell"><p class="wf-h4">owed slot <span class="cls">.wf-owed</span></p><span class="wf-owed">runtime · owed ·</span></div>
+  <div class="cell"><p class="wf-h4">kind word <span class="cls">.wf-kind</span></p><span class="wf-name">Heat</span> <span class="wf-kind">film</span></div>
+  <div class="cell" style="grid-column:1/-1"><p class="wf-h4">list <span class="cls">.wf-list .wf-row</span></p>
+    <ul class="wf-list" style="max-width:420px">
+      <li><button class="wf-row" type="button"><span class="wf-head"><span class="wf-no">1</span><span class="wf-name">Arrival</span></span><span class="wf-sub-line"><span class="wf-data">9.7</span> · Interstellar <span class="wf-data">9.5</span> · The Matrix <span class="wf-data">9.5</span></span></button></li>
+      <li><button class="wf-row" type="button"><span class="wf-head"><span class="wf-no">2</span><span class="wf-name">Parasite</span></span><span class="wf-sub-line"><span class="wf-data">9.4</span> · Whiplash <span class="wf-data">9.3</span> · Heat <span class="wf-data">9.3</span></span></button></li>
+    </ul></div>
+  <div class="cell" style="grid-column:1/-1"><p class="wf-h4">table <span class="cls">.wf-table</span></p>
+    <table class="wf-table"><thead><tr><th>title</th><th class="wf-num">year</th><th class="wf-num">score</th></tr></thead>
+    <tbody><tr><td>Arrival</td><td class="wf-num">2016</td><td class="wf-num">9.7</td></tr><tr><td>Heat</td><td class="wf-num">1995</td><td class="wf-num">9.3</td></tr></tbody></table></div>
+</div>
+
+<!-- 04 -->
+<h2><span class="n">04</span>the node grammar · one channel for one fact</h2>
+<p>A fact gets a channel and keeps it. Size is a number. Dotted is a ghost. A stroke rising is a second axis. No two facts share a channel, so no fact hides behind another. Drawn by <code>marks.js</code>, here at twice the size the app draws them.</p>
+<div class="nodes">
+  <div><canvas class="dem" data-state="solid" data-value="9.7"></canvas><p><b>size</b><br>score 9.7 grows the dot. 5.5 and below is the smallest.</p></div>
+  <div><canvas class="dem" data-state="solid" data-value="6.5"></canvas><p><b>solid</b><br>held. in the record.</p></div>
+  <div><canvas class="dem" data-state="dotted"></canvas><p><b>dotted</b><br>a ghost. one size, no number.</p></div>
+  <div><canvas class="dem" data-state="faint"></canvas><p><b>faint</b><br>unexplored, revealed by a click. not held. smaller, sparser dash. never a lighter grey.</p></div>
+  <div><canvas class="dem" data-state="solid" data-value="8.5" data-up="1"></canvas><p><b>rising stroke</b><br>the second axis. not a size, not a fill.</p></div>
+  <div><canvas class="dem" data-state="solid" data-value="9.3" data-pick="1"></canvas><p><b>ring, numeral</b><br>chosen, in order. never a colour.</p></div>
+  <div><canvas class="dem" data-state="solid" data-value="9.5" data-focus="1"></canvas><p><b>focus outline</b><br>the open card's film.</p></div>
+</div>
+
+<!-- 05 -->
+<h2><span class="n">05</span>the floor plan</h2>
+<p>The canvas fills the window. Three boxes and one line float over it. It fits a 13 inch screen with no scroll. On a phone the bar runs across the top, the menu sits beside it, and the card rises as a sheet to half the screen. <span class="tag">ruled</span> keyboard first, targets 44px and up, no scrolling on the map and log.</p>
+<div class="plan">
+  <div class="zone" style="height:200px" role="img" aria-label="desktop plan: bar top left, menu top right, card under the menu, foot line across the bottom">
+    <i style="top:10px;left:10px;width:46%;height:26px">bar · 520</i>
+    <i style="top:10px;right:10px;width:58px;height:26px">menu</i>
+    <i style="top:46px;right:10px;width:30%;height:112px">card · 340</i>
+    <i style="bottom:0;left:0;right:0;border-width:1px 0 0;height:20px">foot · one line</i>
+  </div>
+  <div class="zone" style="height:200px;max-width:130px" role="img" aria-label="phone plan: bar across the top with the menu beside it, the card a sheet over the lower half">
+    <i style="top:6px;left:6px;right:46px;height:22px">bar</i>
+    <i style="top:6px;right:6px;width:34px;height:22px">menu</i>
+    <i style="bottom:18px;left:0;right:0;height:84px;border-width:1px 0 0">card · sheet</i>
+    <i style="bottom:0;left:0;right:0;border-width:1px 0 0;height:18px">foot</i>
+  </div>
+</div>
+
+<!-- 06 -->
+<h2><span class="n">06</span>no words on screens</h2>
+<p><span class="tag">ruled</span> Nevil, 26 sep 2026, every project. A screen carries names, data, field labels, button labels and the foot. A refusal or a state is a mark.</p>
+<table class="words"><thead><tr><th>a sentence</th><th>what replaced it</th><th>where</th></tr></thead><tbody>
+  <tr><td>the app does not know "x" yet · noted for the next session</td><td><code>"zorbly" · unknown</code></td><td>was in the code. FL-38</td></tr>
+  <tr><td>nine nights from landfall at this pace</td><td>nothing is drawn. the canvas names only the shows</td><td>a brief's example, never built. FL-33</td></tr>
+</tbody></table>
+<p class="wf-h4">the marks flicks uses</p>
+<p><span class="wf-mark">◆ finale week</span> &nbsp; <span class="wf-mark">dark days</span> &nbsp; <code>"x" · unknown</code> &nbsp; <code>log · The Sopranos · 1·4</code> &nbsp; <span class="wf-owed">owed ·</span> &nbsp; <span class="wf-mark">end</span></p>
+<p class="wf-dim">Owed, not yet turned: flicks still prints sentences in a few places in <code>src/views/map.js</code>: the drop's read-back, the legend and a status line. Do not copy them.</p>
+
+<!-- 07 -->
+<h2><span class="n">07</span>do not copy</h2>
+<table class="words"><thead><tr><th>ban</th><th>why</th><th>source</th></tr></thead><tbody>
+  <tr><td>a fill, for any state</td><td>state is the dash and the weight. a fill is a third ink in disguise</td><td>app.css header</td></tr>
+  <tr><td>a lighter grey as a state</td><td>it falls under 3 : 1. use size and dash</td><td>map.js, FAINT_DASH note</td></tr>
+  <tr><td>radius, shadow, gradient, colour</td><td>one radius (zero), one elevation (none)</td><td>app.css · hygiene skill</td></tr>
+  <tr><td>a see-through box</td><td>a frosted panel. parked by Nevil, banned by the hygiene skill by name</td><td>FL-22</td></tr>
+  <tr><td>a size that means two things</td><td>love is a stroke, score is a size. two axes stay two</td><td>map.js, love mark</td></tr>
+  <tr><td>motion with no trigger</td><td>the frame holds still · the content swaps · geometry moves, words appear · no fade-in · css: colour and border · hover, focus · 150ms · linear · reveal: a node · a click, a find from the bar · 240ms · ease-out · nudge: the camera · a click, back, an arrow key, a row's focus, a box that grows, a re-rank · 500ms · ease-in-out · flight: the camera · the bar, a dragged region, the 0 key · 1100ms · ease-in-out · reduced motion: the css moves go · the run: a line of the cover · data-now · 1100ms a pass · ease-in-out · the walk: the cover's page · data-walk · 15400ms a page · reduced motion: the run stays off the line</td><td>app.css · map.js · R-020 · ruled 23 oct 2026 · the run and the walk: WL-11 · 30 nov 2026</td></tr>
+  <tr><td>a match percentage, a score, a confidence bar</td><td>rank with numbers, explain in sentences. <span class="tag">ruled</span> in flicks</td><td>flicks CLAUDE.md, the ux contract</td></tr>
+  <tr><td>a target under 44px</td><td>every control, in both directions</td><td>flicks CLAUDE.md</td></tr>
+</tbody></table>
+
+<!-- 08 -->
+<h2><span class="n">08</span>take it up</h2>
+<p>Five steps. The files sit beside this sheet. The paste block goes in the other project's <code>CLAUDE.md</code>.</p>
+<pre>1  link wireframe.css. put class="wf" on the root of the surface.
+2  keep --paper, --ink, --ink-light. add no fourth. a dark ground is optional.
+3  build every state as dotted against solid. no fill.
+4  on a canvas, import marks.js. give each fact its own channel.
+5  run gates.sh on the project's css before you ship.</pre>
+<p class="wf-h4">paste block</p>
+<pre id="paste">## the wire layer
+
+Take the wire layer from the `some-chords` repo. Link its `wireframe.css`;
+do not fork the tokens. Two inks and one paper, hairlines, no fill,
+no radius, no shadow, no gradient, no colour. State is dotted against solid.
+One channel carries one fact; no two facts share a channel. Targets 44px and up,
+`--tap` (56px) where a miss costs. No sentence on a screen: names, data, labels, marks.
+A missing fact is an `owed ·` slot.
+Run `some-chords/gates.sh` on the source before a commit. README: same repo.</pre>
+
+<!-- 09 -->
+<h2><span class="n">09</span>what was read, and what was not</h2>
+<table class="words"><thead><tr><th>read</th><th>where · flicks rows: working tree, 3 oct 2026</th></tr></thead><tbody>
+  <tr><td>tokens</td><td>flicks <code>app.css</code> lines 10 to 25 · colour parked, 23 oct 2026</td></tr>
+  <tr><td>the state pair, button and field, as the wire block sets them</td><td>flicks <code>app.css</code> lines 672 to 716. direction b's own idioms at 51 to 125 are a different dress and were not lifted</td></tr>
+  <tr><td>the table, and the mark (from <code>.tvmark</code>)</td><td>flicks <code>app.css</code> lines 379 to 400 and 754 to 757</td></tr>
+  <tr><td>the wire block: boxes, chips, rows, the foot, the phone rules</td><td>flicks <code>app.css</code> lines 531 to 741</td></tr>
+  <tr><td>node states, dashes, sizes, the pick ring, the rising stroke</td><td>flicks <code>src/views/map.js</code> lines 32 to 59, 418 to 429, 507 to 509 (the edge), 542 to 601, 670 to 729</td></tr>
+  <tr><td>the dark ground</td><td>flicks <code>src/voyage.js</code> lines 41 to 45</td></tr>
+  <tr><td>ink on the state pairs and the canvas</td><td>WL-04 · R-024, A p008, p010, p013</td></tr>
+  <tr><td>the rulings</td><td>FL-22, FL-25, the facts law, the law of 26 sep 2026, WL-05 · 23 oct 2026</td></tr>
+  <tr><td>contrast</td><td>computed here from the hex values</td></tr>
+</tbody></table>
+<p class="wf-h4">not done</p>
+<p>The wire block's own header says it is ruled by nobody, and that direction b replaces it later. The serif dress of direction b is not part of this layer.</p>
+
+<!-- 10 the cover. two live specimens, each held in a box that contains the fixed cover. -->
+<h2><span class="n">10</span>the cover <span class="cls">.wf-cover</span></h2>
+<p class="meta"><span class="tag">ruled</span> WL-11 · 30 nov 2026 · in the layer since v1.1</p>
+<div class="grid">
+  <div class="cell"><p class="wf-h4">a real number <span class="cls">data-done · data-now</span></p>
+    <div class="coverbox">
+      <div class="wf-cover">
+        <div class="wf-cover-head" role="status"><p class="wf-cover-word">reading</p><span class="wf-kind">photo</span><span class="wf-cover-num">42%</span></div>
+        <div class="wf-cover-lines" aria-hidden="true"><div class="wf-line" data-done></div><div class="wf-line" data-done></div><div class="wf-line" data-done></div><div class="wf-line" data-done></div><div class="wf-line" data-done></div><div class="wf-line" data-done></div><div class="wf-line" data-now></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div></div>
+        <button class="wf-btn wf-cover-out" type="button">cancel</button>
+      </div>
+    </div></div>
+  <div class="cell"><p class="wf-h4">no number · the walk <span class="cls">data-walk</span></p>
+    <div class="coverbox">
+      <div class="wf-cover" data-walk>
+        <div class="wf-cover-head" role="status"><p class="wf-cover-word">loading</p><span class="wf-kind">people</span></div>
+        <div class="wf-cover-lines" aria-hidden="true"><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div><div class="wf-line"></div></div>
+        <button class="wf-btn wf-cover-out" type="button">cancel</button>
+      </div>
+    </div></div>
+</div>
+<table class="words"><thead><tr><th>the screen</th><th>the wait</th></tr></thead><tbody>
+  <tr><td>can not be used · a first load, an upload, an import, a photo being read</td><td><span class="tag">the cover</span> · the page under it inert</td></tr>
+  <tr><td>can still be used · a refresh, the old data on it</td><td>not the cover</td></tr>
+</tbody></table>
+
+<footer class="wf-foot"><a class="wf-act" href="CREDITS.md">credits</a><span class="wf-stamp" id="version">v1.1 · 7 dec 2026</span></footer>
+
+</main>
+
+<script>
+// <marks>
+// marks.js · the flicks node grammar, lifted out of src/views/map.js (FL-20 to FL-25).
+// the hex values are main's, from flicks: colour is parked, 23 oct 2026.
+// ink on every node, edge and label is WL-04's (R-024).
+// an es module with no imports. it draws on a 2d canvas context and touches no dom.
+//
+// one number drives size. one channel carries each fact, and no two facts share one:
+//   size          a number the person gave (flicks: a score)
+//   solid         held · a thing in the record
+//   dotted        a ghost · a candidate, not yet held
+//   faint         unexplored · revealed by a click, not held. smaller and a sparser dash
+//   ring + numeral  chosen · a pick, in order
+//   square outline  focus · where the keyboard is. the kit's :focus-visible as a mark, never a second ring
+//   stroke rising a second axis (flicks: love), never a size and never a fill
+//
+// a lighter grey is never a state. a lighter grey is how a stroke falls under 3 : 1.
+//
+// motion, ruled 23 oct 2026: the frame holds still · the content swaps · geometry moves,
+// words appear · no fade-in. marks.js draws one frame and moves nothing. the moves a canvas
+// may make, from flicks src/views/map.js (read 23 oct 2026), element · trigger · time · easing:
+//   reveal  a node, newly lit · a click, a find from the bar · 240ms · ease-out, cubic
+//   nudge   the camera · a click, back, an arrow key, a row's focus, a box that grows, a re-rank,
+//           when a kept film would sit under a box · 500ms · ease-in-out, quadratic
+//   flight  the camera · the bar, a dragged region, the 0 key · 1100ms · ease-in-out, quadratic
+// under reduced motion flicks skips the reveal and jumps the camera.
+//
+// left out, because the app keeps them in map.js and they are not the grammar: the
+// 240ms reveal growth, the 0.58 far-zoom (pass { zoom: 0.58 } for it), and label
+// placement with flip and collision. drawLabel puts a name where you tell it.
+
+const INK = '#1c1b18';         // every state line, fill and label
+const INK_LIGHT = '#6b675c';   // a missing fact only. never a state
+const PAPER = '#fdfcf8';       // under a label, so a line passes under the name
+
+// the label face, 11px. drawLabel sets it, and 600 before it when a label leads.
+// a caller measures a label in it, so its own boxes match the drawn ones.
+const LABEL_FONT = '11px "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+
+const GHOST_DASH = [1.6, 1.8];
+const FAINT_DASH = [1, 2];     // dots, where the ghost has dashes. this, a thinner line and a smaller size tell faint from ghost
+const EDGE_DASH = [2, 3];      // an edge is secondary to a node, so it is dotted
+
+const PICK_GAP = 4.5;          // the pick ring sits this far out from the node
+const PICK_LINE = 2.2;         // and is this heavy
+const FOCUS_OFFSET = 3;        // the focus outline sits this far off the node, or off its ring
+const FOCUS_LINE = 2;          // and is this heavy: the kit's outline, 2px, offset 3
+
+// size is the number and nothing else. a thing with no number has one size.
+// flicks scores run 0 to 10 and only 5.5 and up grow the dot.
+function radius(value, { state = 'solid', zoom = 1, base = 2.6, floor = 5.5, step = 1.45,
+                                ghost = 3.2, faint = 2.2 } = {}) {
+  if (value === null || value === undefined) return (state === 'faint' ? faint : ghost) * zoom;
+  return (base + Math.max(0, value - floor) * step) * zoom;
+}
+
+// draw one node. n = { x, y, value, state, lit, up, pick, focus }
+//   state  'solid' | 'dotted' | 'faint'
+//   lit    true under the pointer, in the open card, or chosen: a heavier ghost line.
+//          a solid or faint node draws no lit look. its label leads instead: drawLabel lead
+//   up     true draws the rising stroke (the second axis)
+//   pick   true draws the heavy ring: chosen, one fact. the numeral is a label, set by the caller
+//   focus  true draws the square outline: focus, one fact. chosen and focused draws both
+function drawNode(g, n, opts = {}) {
+  const st = n.state || 'solid';
+  const rad = radius(n.value, { ...opts, state: st });
+  g.save();
+  g.beginPath();
+  g.arc(n.x, n.y, rad, 0, Math.PI * 2);
+  if (st === 'solid') {
+    g.setLineDash([]);
+    g.fillStyle = INK;
+    g.fill();
+  } else if (st === 'dotted') {
+    g.setLineDash(GHOST_DASH);
+    g.lineWidth = n.lit ? 2 : 1.2;
+    g.strokeStyle = INK;
+    g.stroke();
+  } else {
+    g.setLineDash(FAINT_DASH);
+    g.lineWidth = 1;
+    g.strokeStyle = INK;
+    g.stroke();
+  }
+  g.restore();
+
+  if (n.up) {
+    g.save();
+    g.beginPath();
+    g.moveTo(n.x, n.y - rad - 1.5);
+    g.lineTo(n.x, n.y - rad - 7);
+    g.lineWidth = 1.2;
+    g.strokeStyle = INK;
+    g.stroke();
+    g.restore();
+  }
+  if (n.pick) {
+    g.save();
+    g.setLineDash([]);
+    g.beginPath();
+    g.arc(n.x, n.y, rad + PICK_GAP, 0, Math.PI * 2);
+    g.lineWidth = PICK_LINE;
+    g.strokeStyle = INK;
+    g.stroke();
+    g.restore();
+  }
+  if (n.focus) {
+    // a square, 2px, in ink. its inner edge sits FOCUS_OFFSET off the node, or off the
+    // pick ring when there is one, so the two marks never cross.
+    const edge = rad + (n.pick ? PICK_GAP + PICK_LINE / 2 : 0) + FOCUS_OFFSET;
+    const h = edge + FOCUS_LINE / 2;      // the stroke's centre line
+    // snap each side to the device grid, so the 2px line covers whole pixels on all four sides.
+    const m = g.getTransform ? g.getTransform() : { a: 1, d: 1, e: 0, f: 0 };
+    const snap = (v, k, o) => {
+      const w = Math.round(FOCUS_LINE * Math.abs(k)), half = w % 2 ? 0.5 : 0;
+      return (Math.round(v * k + o - half) + half - o) / k;
+    };
+    const x0 = snap(n.x - h, m.a, m.e), x1 = snap(n.x + h, m.a, m.e);
+    const y0 = snap(n.y - h, m.d, m.f), y1 = snap(n.y + h, m.d, m.f);
+    g.save();
+    g.setLineDash([]);
+    g.lineWidth = FOCUS_LINE;
+    g.lineJoin = 'miter';
+    g.strokeStyle = INK;
+    g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    g.restore();
+  }
+}
+
+// a line between two nodes, dotted, in ink. the dash says secondary.
+function drawEdge(g, a, b) {
+  g.save();
+  g.strokeStyle = INK;
+  g.setLineDash(EDGE_DASH);
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(a.x, a.y);
+  g.lineTo(b.x, b.y);
+  g.stroke();
+  g.restore();
+}
+
+// a name, on a paper patch so a line passes under it and never through it.
+// ink always. weight 600 when it leads (picked, focused, hovered), 400 when it does not.
+function drawLabel(g, text, x, y, { lead = false, no = null, font } = {}) {
+  const f = font || LABEL_FONT;
+  g.save();
+  g.font = f;
+  g.textBaseline = 'middle';
+  const bold = '600 ' + f;
+  const tf = lead ? bold : f;
+  let nw = 0;
+  if (no) { g.font = bold; nw = g.measureText(String(no)).width + 5; }
+  g.font = tf;
+  const w = nw + g.measureText(text).width;
+  g.fillStyle = PAPER;
+  g.fillRect(x - 2, y - 7, w + 4, 14);
+  g.fillStyle = INK;
+  if (no) { g.font = bold; g.fillText(String(no), x, y); g.font = tf; }
+  g.fillText(text, x + nw, y);
+  g.restore();
+  return { x: x - 2, y: y - 7, w: w + 4, h: 14 };
+}
+
+// </marks>
+
+(function () {
+  // the live chips
+  document.querySelectorAll('.wf-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+  });
+
+  function size(c, w, h) {
+    var d = window.devicePixelRatio || 1;
+    c.width = Math.round(w * d); c.height = Math.round(h * d);
+    var g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    return g;
+  }
+
+  // the small demos: one node each, centred.
+  function demos() {
+    document.querySelectorAll('canvas.dem').forEach(function (c) {
+      var w = c.clientWidth || 60, h = c.clientHeight || 30;
+      var g = size(c, w, h);
+      g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+      var k = c.closest('.nodes') ? 2 : 1.5;      // drawn larger than the app draws them
+      g.scale(k, k);
+      var v = c.dataset.value ? parseFloat(c.dataset.value) : null;
+      drawNode(g, { x: w / 2 / k, y: (h / 2 + 3) / k, value: v, state: c.dataset.state,
+        lit: !!c.dataset.lit, up: !!c.dataset.up, pick: !!c.dataset.pick, focus: !!c.dataset.focus });
+    });
+  }
+
+  // the specimen map. positions are drawn by hand, as fractions of the frame.
+  var N = [
+    { k: 'Arrival',      f: [0.40, 0.66], v: 9.7, s: 'solid' },
+    { k: 'Interstellar', f: [0.30, 0.52], v: 9.5, s: 'solid' },
+    { k: 'The Matrix',   f: [0.22, 0.76], v: 9.5, s: 'solid' },
+    { k: 'Heat',         f: [0.52, 0.46], v: 9.3, s: 'solid', focus: true, pick: 1 },
+    { k: 'Whiplash',     f: [0.54, 0.70], v: 9.3, s: 'solid', pick: 2 },
+    { k: 'Parasite',     f: [0.40, 0.86], v: 9.4, s: 'solid', pick: 3 },
+    { k: 'Edge of Tomorrow', f: [0.12, 0.46], v: 7.9, s: 'solid', up: true },
+    { k: 'Jaws',         f: [0.60, 0.30], v: null, s: 'dotted' },
+    { f: [0.06, 0.66], v: null, s: 'faint' }, { f: [0.10, 0.84], v: null, s: 'faint' },
+    { f: [0.84, 0.88], v: null, s: 'faint' }, { f: [0.27, 0.90], v: null, s: 'faint' },
+    { f: [0.32, 0.30], v: null, s: 'faint' }, { f: [0.20, 0.30], v: null, s: 'faint' },
+    { f: [0.66, 0.78], v: null, s: 'faint' }
+  ];
+  function spec() {
+    var c = document.getElementById('spec');
+    var w = c.clientWidth, h = c.clientHeight;
+    var g = size(c, w, h);
+    g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+    var P = N.map(function (n) { return { x: n.f[0] * w, y: n.f[1] * h }; });
+    var home = N.findIndex(function (n) { return n.focus; });
+    [0, 1, 4].forEach(function (i) { drawEdge(g, P[home], P[i]); });
+    N.forEach(function (n, i) {
+      drawNode(g, { x: P[i].x, y: P[i].y, value: n.v, state: n.s, lit: !!(n.focus || n.pick),
+        up: !!n.up, pick: !!n.pick, focus: !!n.focus });
+    });
+    N.forEach(function (n, i) {
+      if (!n.k) return;
+      var r = radius(n.v, { state: n.s }) + (n.pick ? PICK_GAP + PICK_LINE / 2 : 0)
+            + (n.focus ? FOCUS_OFFSET + FOCUS_LINE : 0) + 4;
+      drawLabel(g, n.k, P[i].x + r, P[i].y, { lead: !!(n.focus || n.pick), no: n.pick || null });
+    });
+  }
+  function all() { spec(); demos(); }
+  all();
+  if (document.fonts) document.fonts.ready.then(all);   // the labels again, once the face has loaded
+  window.addEventListener('resize', all);
+})();
+</script>
+</body>
+</html>
